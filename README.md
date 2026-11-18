@@ -1,6 +1,6 @@
 # Skills Claude Code — RGM Dev
 
-Les 40 skills que j'ai écrites pour travailler avec des agents IA au quotidien :
+Les 41 skills que j'ai écrites pour travailler avec des agents IA au quotidien :
 livrer des sites, brancher des automatisations, sécuriser, et garder la main
 sur ce que font les agents.
 
@@ -86,6 +86,7 @@ Trois principes reviennent partout :
 |---|---|
 | [`esp32-arduino`](skills/esp32-arduino) | Compiler et téléverser avec arduino-cli, capteurs, Wi-Fi |
 | [`kicad-projet`](skills/kicad-projet) | ERC/DRC et dossier de fabrication JLCPCB |
+| [`kicad-geii`](skills/kicad-geii) | Cartes KiCad pour les TP CAO et SAE du GEII Lyon 1 : règles de l'IUT, contrôles, dossier de fabrication du prof |
 | [`dimensionnement-pv`](skills/dimensionnement-pv) | Photovoltaïque : PVGIS, onduleur, câbles, rentabilité |
 | [`blender-solaire`](skills/blender-solaire) | Modéliser une maison et poser les panneaux à l'échelle |
 | [`rapport-tp`](skills/rapport-tp) | Comptes rendus de TP et rapports de SAÉ |
