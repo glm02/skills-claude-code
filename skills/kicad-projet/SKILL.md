@@ -1,6 +1,6 @@
 ---
 name: kicad-projet
-description: Travailler sur un projet KiCad (10) — contrôles ERC/DRC, dossier de fabrication (Gerber, perçages, nomenclature, position, PDF) pour JLCPCB ou PCBWay, travail à deux sur GitHub sans s'écraser, revue de schéma. À utiliser pour « vérifie ma carte », « exporte les Gerber », « commande du PCB », « travailler à deux sur KiCad », ou un fichier .kicad_pro.
+description: Travailler sur un projet KiCad (10) — dessin du schéma selon les règles des profs (blocs encadrés, fils dans un bloc, étiquettes globales entre blocs), contrôles ERC/DRC, dossier de fabrication (Gerber, perçages, nomenclature, position, PDF) pour JLCPCB ou PCBWay, travail à deux sur GitHub sans s'écraser, revue de schéma. À utiliser pour « vérifie ma carte », « fais le schéma », « exporte les Gerber », « commande du PCB », « travailler à deux sur KiCad », ou un fichier .kicad_pro.
 ---
 
 # Projet KiCad
@@ -17,6 +17,38 @@ ERC, DRC avec parité schéma/PCB (nombre d'erreurs par type), Gerber des
 couches de fabrication + perçages en zip, nomenclature CSV (lisible par
 Excel), positions CPL, schéma PDF. Ne modifie pas les fichiers du projet ;
 sortie par défaut : `<projet>/fabrication/<date>/`.
+
+## Dessiner le schéma (règles obligatoires)
+
+Elles valent pour tout schéma créé ou modifié, quel que soit l'utilisateur. Un
+schéma qui ne les suit pas est à reprendre, même si l'ERC est propre.
+
+1. **Un bloc par fonction, encadré et titré** : alimentation, microcontrôleur,
+   afficheur, programmation, liaison série, puissance, capteur, chaque bornier…
+   Cadre en traits graphiques, titre en texte en haut du cadre.
+2. **Dans un bloc, tout se relie par des fils**, avec un point de jonction à
+   chaque T. Jamais d'étiquette à la place d'un fil, ni deux pattes qui se
+   touchent sans fil entre elles.
+3. **Entre deux blocs, une étiquette globale de chaque côté**, au bout d'un fil
+   court qui part de la patte, avec le même nom des deux côtés. Forme : `output`
+   du côté qui envoie, `input` du côté qui reçoit, `bidirectional` pour le
+   secteur, les borniers et les bus.
+4. **Aucune étiquette locale** : un réseau interne garde le nom donné par KiCad
+   (`Net-(R1-Pad1)`) ; pour une classe de réseau, ajouter ce nom au motif de
+   classe du `.kicad_pro`.
+5. **Alimentations par symboles `+5V` / `GND`**, avec un `PWR_FLAG` sur chaque
+   alimentation qui arrive par un connecteur.
+6. **Croix (non connecté) sur chaque patte inutilisée.**
+7. **Lisible** : grille de 1,27 mm, aucun texte sur un symbole ou un fil, aucun
+   fil sur une patte d'un autre réseau ; décaler les voisins pour faire de la
+   place.
+8. **Reprendre le style du schéma existant** (cadres, formes d'étiquettes,
+   sens des borniers) avant d'ajouter quoi que ce soit.
+
+Contrôle : `fabrication.py` signale les étiquettes locales (erreur) et les
+étiquettes globales présentes une seule fois. Rendre aussi le schéma en PDF et
+regarder chaque zone modifiée, puis vérifier dans la netlist que chaque patte
+est sur le bon réseau.
 
 ## Revue d'une carte
 

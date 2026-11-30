@@ -10,7 +10,7 @@ Fait, avec kicad-cli (KiCad 10) :
 Rien n'est écrit dans le dossier du projet si --sortie est donné ; par défaut
 la sortie va dans <projet>/fabrication/<date>/.
 """
-import argparse, datetime, json, shutil, subprocess, sys, zipfile
+import argparse, datetime, json, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 
 CLI_CANDIDATS = [
@@ -45,6 +45,24 @@ def compter(rapport):
     return err, len(violations) - err, sorted(types.items(), key=lambda t: -t[1])[:6]
 
 
+def etiquettes(dossier):
+    """Règle des profs : fils dans un bloc, étiquettes globales entre blocs, aucune étiquette locale."""
+    locales, globales = set(), {}
+    for feuille in sorted(Path(dossier).glob("*.kicad_sch")):
+        texte = feuille.read_text(encoding="utf-8")
+        locales |= set(re.findall(r'\n\t\(label "([^"]*)"', texte))
+        for n in re.findall(r'\n\t\(global_label "([^"]*)"', texte):
+            globales[n] = globales.get(n, 0) + 1
+    if locales:
+        print("ERREUR étiquettes locales : " + ", ".join(sorted(locales))
+              + " — relier par des fils, ou étiquette globale entre deux blocs")
+    seules = sorted(n for n, k in globales.items() if k < 2)
+    if seules:
+        print("À VOIR étiquettes globales présentes une seule fois : " + ", ".join(seules))
+    if not locales and not seules:
+        print("Étiquettes : aucune locale, chaque étiquette globale relie deux endroits")
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("projet", type=Path)
@@ -66,6 +84,7 @@ def main():
             lancer("sch", "erc", "--format", "json", "--severity-all", "-o", out / "erc.json", sch)
             e, w, t = compter(out / "erc.json")
             print(f"ERC : {e} erreur(s), {w} avertissement(s)" + (f" — {t}" if t else ""))
+            etiquettes(pro.parent)
         if pcb.exists():
             lancer("pcb", "drc", "--format", "json", "--severity-all", "--schematic-parity", "-o", out / "drc.json", pcb)
             e, w, t = compter(out / "drc.json")
