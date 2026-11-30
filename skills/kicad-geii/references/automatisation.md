@@ -29,3 +29,11 @@ Mettre à jour les valeurs dans le schéma et la carte. Une modification d'empre
 - Les exclusions restent visibles dans les rapports. Un échec de commande ou un rapport absent interrompt le traitement.
 
 Pour tester une règle, créer un défaut contrôlé sur une copie isolée et exiger la violation attendue dans le rapport. Les scripts ne doivent pas modifier la carte d'origine pour leur propre validation.
+
+## Éditer un schéma par script (essais du 25/11/2026)
+
+- Ajouter des fils (`wire`) et des jonctions (`junction`), pas des étiquettes : voir « Règles obligatoires pour tout schéma » dans `SKILL.md`. Un fil qui arrive au milieu d'un autre fil s'y connecte ; deux fils qui se croisent sans jonction ne sont pas reliés.
+- Pastilles d'un symbole `Device:R` ou `Device:C` : ±3,81 mm de son centre. `Device:D` vertical : rotation 270 = cathode en haut, 90 = cathode en bas. Toujours confirmer le sens par la netlist.
+- Champ d'un symbole tourné de 90 ou 270 : un angle de champ 90 s'affiche horizontal.
+- Chercher un bloc par son texte : `rfind("\n\t(kind", 0, i + len(kind) + 2)`, sinon on attrape le bloc précédent et on supprime le mauvais.
+- Code Python contenant des antislashs : l'écrire avec l'outil d'édition de fichiers, jamais dans un heredoc non protégé.

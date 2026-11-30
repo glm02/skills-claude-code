@@ -1,11 +1,32 @@
 ---
 name: kicad-geii
-description: Concevoir, corriger et préparer une carte KiCad pour les TP CAO et SAE du GEII Lyon 1, avec les consignes locales de fabrication, les bibliothèques IUT, les contrôles ERC/DRC et le dossier de fabrication. Utiliser pour les travaux KiCad de ce cursus et les demandes liées au cours geii.pages.univ-lyon1.fr/cao ; compléter le skill KiCad général pour une analyse électrique approfondie.
+description: Concevoir, corriger et préparer une carte KiCad pour les TP CAO et SAE du GEII Lyon 1, avec les consignes locales de fabrication, les bibliothèques IUT, les contrôles ERC/DRC et le dossier de fabrication. Impose la façon de dessiner les schémas attendue par les profs (blocs encadrés et titrés, fils dans un bloc, étiquettes globales entre blocs). Utiliser pour les travaux KiCad de ce cursus et les demandes liées au cours geii.pages.univ-lyon1.fr/cao ; compléter le skill KiCad général pour une analyse électrique approfondie.
 ---
 
 # KiCad GEII Lyon 1
 
 Accompagner la conception jusqu'au livrable vérifié. Expliquer chaque correction par sa cause électrique ou sa contrainte de fabrication, avec repères, réseaux et valeurs. Corriger les défauts dans le périmètre demandé ; ne pas finir par une liste de corrections déjà autorisées mais non faites.
+
+## Règles obligatoires pour tout schéma
+
+Ces règles s'appliquent à chaque schéma créé ou modifié, quel que soit l'utilisateur. Les profs les attendent, et un schéma qui ne les suit pas est à reprendre même si l'ERC est propre.
+
+1. **Un bloc par fonction, encadré et titré** : alimentation, microcontrôleur, afficheur, programmation, liaison série, partie puissance, détection du zéro, capteur, chaque bornier… Le cadre est fait de traits graphiques, le titre est un texte en haut du cadre. Aucun composant à cheval sur deux cadres.
+2. **Dans un bloc, tout se relie par des fils** (verts), avec un point de jonction à chaque T. Il n'y a jamais d'étiquette posée pour éviter de tirer un fil, ni deux pattes qui se touchent : on met toujours un petit fil entre elles.
+3. **Entre deux blocs, une étiquette globale de chaque côté**, au bout d'un fil court qui part de la patte, avec exactement le même nom des deux côtés (`RB2`, `AN0`, `AC_L`, `Moteur_L`…). La forme indique le sens :
+   - `output` du côté qui envoie ;
+   - `input` du côté qui reçoit ;
+   - `bidirectional` pour le secteur, les borniers et les bus.
+4. **Aucune étiquette locale.** Un réseau interne garde le nom que KiCad lui donne (`Net-(R1-Pad1)`). S'il doit appartenir à une classe de réseau, on ajoute ce nom au motif de classe dans le `.kicad_pro`.
+5. **Alimentations par symboles `+5V` / `GND`**, pas par étiquettes. Un `PWR_FLAG` sur chaque alimentation qui arrive par un connecteur.
+6. **Pattes inutilisées marquées d'une croix** (non connecté), surtout sur le microcontrôleur.
+7. **Placement lisible**, sur la grille de 1,27 mm. Aucun texte ne chevauche un symbole, un fil ou un autre texte. Un fil ne passe jamais sur une patte d'un autre réseau. Pour faire de la place, on décale les composants voisins.
+8. **On reprend le style du schéma existant** : avant d'ajouter quoi que ce soit, regarder comment il est dessiné (cadres, formes d'étiquettes, sens des borniers) et faire pareil.
+
+Contrôle obligatoire avant de rendre :
+- `controle_iut.py` compte les étiquettes locales (erreur) et les étiquettes globales qui n'apparaissent qu'une fois (à voir) ;
+- rendre le schéma en PDF puis en image, et regarder chaque zone modifiée ;
+- vérifier par la netlist que chaque patte est sur le bon réseau, sens des diodes compris.
 
 ## Choisir le contexte
 
@@ -34,6 +55,15 @@ Ne pas publier automatiquement les fichiers KiCad, cartouches ou rapports conten
 3. **Placement** : grouper par fonction, faciliter câblage, montage et mesures ; rapprocher les découplages. Vérifier dimensions des pièces réelles, accès au programmateur, borniers et points de test.
 4. **Routage** : B.Cu pour le simple face ; F.Cu représente uniquement les straps autorisés par l'énoncé. Préférer les coudes à 45°. Dimensionner pistes et rétrécissements selon courant, cuivre et température, pas selon la tension seule. Distinguer une exigence du cours, un objectif du projet et une limite du composant.
 5. **Finitions** : textes cuivre courts, lisibles et en miroir sur B.Cu. Annotations détaillées sur `Cmts.User`. Ajouter un plan de masse uniquement s'il respecte les domaines électriques ; remplir les zones puis revérifier. Les gouttes ne doivent pas supprimer les distances d'isolement.
+
+### Placement et routage : leçons de la carte vide-cave
+
+- Un composant haut (bouton, bornier, condensateur chimique) doit rester à 3 mm au moins du courtyard du microcontrôleur : on doit pouvoir le souder et le manipuler.
+- Aucun strap ni via dans le courtyard du connecteur PICkit : le programmateur se branche par-dessus.
+- Chaque empreinte doit correspondre à la pièce réelle : un condensateur céramique ou film de 1 nF n'a pas l'empreinte d'un chimique au pas de 2,5 mm (prendre le disque au pas de 5 mm de l'IUT).
+- Dans le bloc triac, aucune étiquette du neutre près du nœud MT1/moteur : la déplacer de quelques millimètres suffit à court-circuiter le moteur, et l'ERC ne le voit pas. Après chaque reprise, vérifier dans la netlist que phase, neutre et moteur restent trois réseaux distincts.
+- Textes cuivre (référence + valeur, en miroir sur B.Cu) : à moins de 3 mm d'un texte, il ne peut y avoir qu'un seul réseau si ce réseau est secteur. Sinon, l'îlot de cuivre raccourcit l'isolement.
+- Pas de gouttes sur les pattes au pas fin (capteur ACS756) : elles font passer l'écart sous 0,5 mm.
 
 Ne jamais obtenir « zéro erreur » en désactivant une vérification, en excluant une connexion nécessaire ou en réduisant globalement les règles. Une exception matérielle doit être précise, justifiée et visible dans le rapport.
 

@@ -55,6 +55,20 @@ def main():
         niveau = "ERREUR" if r["erreurs"] else "À VOIR" if r["avertissements"] or r["exclusions"] else "OK"
         note(niveau, f'{nom} : {r["erreurs"]} erreur(s), {r["avertissements"]} avertissement(s), '
              f'{r["exclusions"]} exclusion(s).')
+    # Règle des profs : fils dans un bloc, étiquettes globales entre blocs, jamais d'étiquette locale.
+    locales, globales = [], {}
+    for feuille in sorted(pro.parent.glob("*.kicad_sch")):
+        texte = feuille.read_text(encoding="utf-8")
+        locales += [(feuille.name, n) for n in re.findall(r'\n\t\(label "([^"]*)"', texte)]
+        for n in re.findall(r'\n\t\(global_label "([^"]*)"', texte):
+            globales[n] = globales.get(n, 0) + 1
+    note("ERREUR" if locales else "OK", "Étiquettes locales : " +
+         (", ".join(sorted({n for _, n in locales})) + " — relier par des fils ou passer en étiquette globale entre blocs."
+          if locales else "aucune."))
+    seules = sorted(n for n, k in globales.items() if k < 2)
+    note("À VOIR" if seules else "OK", "Étiquettes globales présentes une seule fois : " +
+         (", ".join(seules) + " — vérifier qu'elles relient bien deux blocs." if seules else "aucune."))
+
     b = pcbnew.LoadBoard(str(pro.with_suffix(".kicad_pcb")))
     footprints = list(b.GetFootprints())
     pads = [p for f in footprints for p in f.Pads()]
